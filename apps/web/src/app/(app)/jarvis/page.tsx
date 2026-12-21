@@ -65,6 +65,14 @@ function NicheRow({ n, rang }: { n: NicheRank; rang: number }) {
         <Note label="Demande" value={n.note_demande} />
         <Note label="Marge" value={n.note_marge} />
         <Note label="Concurrence" value={n.note_concurrence} />
+        {n.buy_typical !== null ? (
+          <Link
+            href={`/filtres?${new URLSearchParams({ nom: n.label, marque: n.brand ?? "", taille: n.size ?? "", max: String(Math.floor(Number(n.buy_typical))) })}`}
+            className="mt-1 text-xs text-encre underline decoration-ruban underline-offset-4"
+          >
+            Surveiller cette niche
+          </Link>
+        ) : null}
       </div>
     </li>
   );

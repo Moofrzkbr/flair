@@ -99,11 +99,19 @@ function summary(c: FilterCriteria) {
 const input = "h-11 w-full rounded-md bg-toile-2 px-3 text-base ring-1 ring-inset ring-trait focus:ring-trait-fort outline-none";
 const label = "etiquette mb-1.5 block";
 
-export function FiltersEditor({ initial }: { initial: Filter[] }) {
+export function FiltersEditor({ initial, suggestion }: {
+  initial: Filter[];
+  /** Pré-remplissage depuis une niche de Jarvis */
+  suggestion?: { name: string; brand: string; size: string; priceMax: string } | null;
+}) {
   const router = useRouter();
   const sb = supabaseBrowser();
   const [filters, setFilters] = useState(initial);
-  const [draft, setDraft] = useState<Draft | null>(initial.length === 0 ? toDraft() : null);
+  const [draft, setDraft] = useState<Draft | null>(() =>
+    suggestion
+      ? { ...toDraft(), name: suggestion.name, brands: suggestion.brand, sizes: suggestion.size, price_max: suggestion.priceMax, alert_level: "pepite" }
+      : initial.length === 0 ? toDraft() : null,
+  );
   const [url, setUrl] = useState("");
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
