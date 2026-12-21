@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Modèle et clés publiques : à commiter
+!.env.example
+!.env.production
