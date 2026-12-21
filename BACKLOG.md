@@ -27,7 +27,20 @@ Toute fonctionnalité non essentielle sera derrière un **feature flag** (`user_
 | — | Connexion (un seul compte autorisé), coque mobile et ordinateur, thèmes clair et sombre | ✅ |
 | INF-01 | Page État du bot (temps réel, commandes à distance, journal) | ✅ |
 | — | Landing, page Risques, page Installer, manifest PWA et icônes | ✅ |
-| — | Déploiement Vercel | ⬜ en attente du dépôt GitHub |
+| — | Déploiement Vercel (flair-vinted.vercel.app, fonctions à Paris) | ✅ |
+
+## Fait le 21/12/2026 (enchaînement des phases)
+
+| Quoi | Statut |
+|---|---|
+| Refonte du design « Signal » (sombre, mono, HUD, accent citron) avec le plugin UI UX Pro Max | ✅ |
+| Feed en temps réel : fonction SQL `feed()`, tri, filtre, pause (barre d'espace), son sur pépite, favoris, masquer, pagination | ✅ |
+| Éditeur de filtres complet + import d'un lien de recherche Vinted (testé) | ✅ |
+| Jarvis : classement des niches `niche_ranking()` (score 0-100 expliqué, notes demande/marge/concurrence, tendance 7 j), poids réglables | ✅ |
+| « Surveiller cette niche » : crée un filtre pré-rempli depuis Jarvis | ✅ |
+| Alerte « bot hors ligne » par pg_cron (chaque minute, une alerte par panne) | ✅ |
+| Achats et ventes : stock, statuts, ventes multi-plateformes, dépenses, objectif du mois, ROI, argent immobilisé, stock dormant, export CSV | ✅ |
+| Bot Windows (collecte, matches, statistiques de niches, push/Discord/Telegram, Ollama) | ⬜ prochaine étape, à faire avec le PC du bot allumé |
 
 ## A. Feed et monitoring
 
