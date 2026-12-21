@@ -4,6 +4,7 @@ import { octets } from "@/lib/format";
 import { PageHeader, Panel } from "@/components/ui";
 import { ThemeSwitch } from "@/components/theme-switch";
 import { SettingsForm } from "./settings-form";
+import { AlertsForm } from "./alerts-form";
 import { SignOut } from "./sign-out";
 
 export const metadata: Metadata = { title: "Réglages" };
@@ -27,6 +28,12 @@ export default async function ReglagesPage() {
           <h2 id="t-calc" className="font-semibold">Calcul des marges</h2>
           <p className="mt-1 text-sm text-fil">Ces valeurs servent au prix d&apos;achat max affiché sur chaque annonce.</p>
           {settings ? <SettingsForm initial={settings} /> : <p className="mt-3 text-sm text-perte">Réglages introuvables pour ce compte.</p>}
+        </Panel>
+
+        <Panel aria-labelledby="t-alertes">
+          <h2 id="t-alertes" className="font-semibold">Alertes</h2>
+          <p className="mt-1 text-sm text-fil">Où le bot te prévient quand une annonce passe un filtre.</p>
+          {settings ? <AlertsForm initial={settings} /> : null}
         </Panel>
 
         <Panel aria-labelledby="t-theme">

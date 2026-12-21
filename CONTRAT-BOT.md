@@ -219,3 +219,13 @@ returning *;
   - `vinted_brand_ids`, `vinted_catalog_ids`, `vinted_size_ids: number[]` — repris d'un lien de recherche Vinted importé. Le bot les compare aux identifiants Vinted de l'annonce (`brands.vinted_brand_id`, `categories.vinted_catalog_id`).
   - `sizes` est toujours en capitales (« M », « W32 »).
 - Les annonces masquées (`hidden_items`) et les favoris (`favorites`) sont gérés par le site seul.
+
+## Ajouts étape 2 (bot écrit le 21/12/2026)
+
+- **Pas de pm2 ni de pg-boss** : sur Windows, le bot est lancé par une tâche planifiée (`FlairBot`) qui exécute `bot/run.ps1`, une boucle qui relance le bot dès qu'il s'arrête. Les commandes `redemarrer` et `mettre_a_jour` arrêtent simplement le processus. La file IA utilise la fonction SQL `claim_ai_job()` (avec `for update skip locked`).
+- **Fonctions SQL réservées au bot** (clé service_role, migration `20261221000005_bot.sql`) : `refresh_niche_stats(jour)`, `claim_ai_job()`, `guess_brand(texte)`, `purge_old()`.
+- **pg_cron** calcule `niche_stats_daily` toutes les 30 min (prix vendus sur 30 jours glissants) et purge la base chaque nuit à 3 h 20. Le bot n'a donc pas à calculer les statistiques.
+- **Niche = marque × catégorie** (clé `b{brand_id}:c{category_id}`), sans la taille, pour réunir assez de ventes vite.
+- **Mots-clés d'un filtre** : l'annonce passe si elle contient **l'une** des expressions, et une expression passe si tous ses mots sont présents (logique dans `packages/shared/src/match.ts`, testée).
+- **Plafond** `MARKET_MAX_PER_DAY` (6 000 par défaut) pour les annonces hors filtre.
+- Notifications : Discord et Telegram. Web Push pas encore branché (il faudra un service worker côté site).

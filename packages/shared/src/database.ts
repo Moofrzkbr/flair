@@ -200,6 +200,9 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      refresh_niche_stats: { Args: { p_day?: string }; Returns: number };
+      claim_ai_job: { Args: Record<PropertyKey, never>; Returns: AiJob[] };
+      guess_brand: { Args: { p_text: string }; Returns: { brand_id: number; name: string; written: string; score: number }[] };
       niche_ranking: { Args: { p_days?: number; p_min_sales?: number }; Returns: NicheRank[] };
       niche_history: {
         Args: { p_niche: number; p_days?: number };

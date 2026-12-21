@@ -1,11 +1,11 @@
 {
   "name": "flair",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": ["apps/*", "packages/*", "bot"],
   "scripts": {
     "dev": "npm run dev -w web",
     "build": "npm run build -w web",
-    "test": "npm run test -w @flair/shared",
+    "test": "npm run test -w @flair/shared && npm run test -w flair-bot",
     "lint": "npm run lint -w web"
   }
 }
