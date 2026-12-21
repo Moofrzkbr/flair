@@ -1,24 +1,29 @@
 import type { Metadata } from "next";
 import { supabaseServer } from "@/lib/supabase/server";
 import { ButtonLink, EmptyState, PageHeader } from "@/components/ui";
+import { LiveFeed } from "./live-feed";
 
 export const metadata: Metadata = { title: "Feed" };
 
 export default async function FeedPage() {
   const sb = await supabaseServer();
-  const [{ count: filters }, { data: bot }, { count: matches }] = await Promise.all([
-    sb.from("filters").select("id", { count: "exact", head: true }).eq("is_active", true),
+  const { data: claims } = await sb.auth.getClaims();
+  const userId = claims?.claims.sub ?? "";
+  const [{ data: filterRows }, { data: bot }, { data: feed }, { data: settings }] = await Promise.all([
+    sb.from("filters").select("id, name, is_active").order("created_at"),
     sb.from("bot_status").select("heartbeat_at").eq("id", "main").maybeSingle(),
-    sb.from("filter_matches").select("listing_id", { count: "exact", head: true }),
+    sb.rpc("feed", { p_limit: 40 }),
+    sb.from("user_settings").select("channels").maybeSingle(),
   ]);
 
   const botSeen = Boolean(bot);
-  const hasFilters = (filters ?? 0) > 0;
+  const hasFilters = (filterRows ?? []).some((f) => f.is_active);
+  const rows = feed ?? [];
 
   return (
     <>
       <PageHeader title="Feed">Les nouvelles annonces qui passent tes filtres, à la seconde où le bot les voit.</PageHeader>
-      {(matches ?? 0) === 0 ? (
+      {rows.length === 0 && !(botSeen && hasFilters) ? (
         <EmptyState
           title="Le feed se remplit dès que le bot tourne"
           steps={[
@@ -45,7 +50,12 @@ export default async function FeedPage() {
           }
         />
       ) : (
-        <p className="text-fil">Le feed en temps réel arrive en phase 2.</p>
+        <LiveFeed
+          initial={rows}
+          filters={(filterRows ?? []).map((f) => ({ id: f.id, name: f.name }))}
+          userId={userId}
+          sound={settings?.channels?.sound ?? true}
+        />
       )}
     </>
   );

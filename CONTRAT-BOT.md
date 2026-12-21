@@ -210,3 +210,12 @@ returning *;
 - Aucun contournement anti-bot : pas d'usurpation d'empreinte navigateur, pas de rotation de proxys, pas de multi-comptes.
 - Aucune action automatique sur Vinted : ni achat, ni message, ni offre, ni like, ni follow.
 - Toute la couche Vinted passe par une interface `VintedSource` (`search()`, `getItem()`, `getUser()`), remplaçable si Vinted change son format.
+
+## Ajouts phase 2 (feed et filtres)
+
+- Le site lit le feed avec la fonction SQL `public.feed()` (migration `20261221000003_feed.sql`). Le bot n'a rien à appeler : il doit seulement remplir `filter_matches` (avec `est_margin`, `max_buy_price`, `discount_pct`, `verdict`) et `niche_stats_daily`.
+- Nouveaux champs possibles dans `filters.criteria` :
+  - `brands: string[]` — marques écrites en clair. Le bot les compare à `brands.name` et `brand_aliases` (insensible à la casse et aux accents).
+  - `vinted_brand_ids`, `vinted_catalog_ids`, `vinted_size_ids: number[]` — repris d'un lien de recherche Vinted importé. Le bot les compare aux identifiants Vinted de l'annonce (`brands.vinted_brand_id`, `categories.vinted_catalog_id`).
+  - `sizes` est toujours en capitales (« M », « W32 »).
+- Les annonces masquées (`hidden_items`) et les favoris (`favorites`) sont gérés par le site seul.

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ListingView } from "@/lib/listing-view";
 import { CONDITION_LABEL } from "@/lib/listing-view";
 import { eur, eurCourt, eurSigne, pct } from "@/lib/format";
@@ -23,7 +24,7 @@ const SPEED: Record<NonNullable<ListingView["speed"]>, string> = {
  * Carte d'annonce du feed. La photo est la star ; les chiffres sont alignés ;
  * le réglet dit en un coup d'œil où se situe le prix dans la niche.
  */
-export function ListingCard({ l, fresh = false }: { l: ListingView; fresh?: boolean }) {
+export function ListingCard({ l, fresh = false, actions }: { l: ListingView; fresh?: boolean; actions?: ReactNode }) {
   const v = VERDICT[l.verdict];
   return (
     <article
@@ -94,6 +95,7 @@ export function ListingCard({ l, fresh = false }: { l: ListingView; fresh?: bool
             <div className="col-span-2 text-fil">Contrefaçon : <span className={l.counterfeitRisk === "eleve" ? "font-semibold text-perte" : "font-semibold text-encre"}>risque {l.counterfeitRisk === "impossible" ? "impossible à juger" : l.counterfeitRisk}</span></div>
           ) : null}
         </dl>
+        {actions ? <div className="-mx-3 -mb-3 mt-1 grid grid-cols-3 border-t border-trait">{actions}</div> : null}
       </div>
     </article>
   );

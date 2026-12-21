@@ -79,6 +79,10 @@ export type FilterCriteria = {
   price_min?: number; price_max?: number; countries?: string[]; min_photos?: number;
   min_rating?: number; min_reviews?: number; min_margin?: number; min_score?: number;
   misspelled_only?: boolean;
+  /** Marques écrites en clair : le bot les relie à brands / brand_aliases */
+  brands?: string[];
+  /** Repris tels quels d'un lien de recherche Vinted importé */
+  vinted_brand_ids?: number[]; vinted_catalog_ids?: number[]; vinted_size_ids?: number[];
 };
 export type Filter = {
   id: string; user_id: string; name: string; is_active: boolean; criteria: FilterCriteria;
@@ -196,6 +200,10 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      feed: {
+        Args: { p_limit?: number; p_before?: string | null; p_filter?: string | null; p_sort?: string };
+        Returns: FeedRow[];
+      };
       storage_usage: {
         Args: Record<PropertyKey, never>;
         Returns: { database_bytes: number; limit_bytes: number; listings_count: number; snapshots_count: number }[];
@@ -204,4 +212,19 @@ export type Database = {
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };
+};
+
+/** Une ligne renvoyée par la fonction SQL feed() */
+export type FeedRow = {
+  listing_id: number; matched_at: string; filter_id: string; filter_name: string | null;
+  url: string; title: string; brand: string | null; size: string | null; condition: string | null;
+  photo_url: string | null; photo_count: number; price: number; total_price: number;
+  seen_at: string; status: string;
+  seller_login: string | null; seller_rating: number | null; seller_reviews: number | null;
+  verdict: "pepite" | "bonne_affaire" | "prix_marche" | "trop_cher" | "inconnu" | null;
+  est_margin: number | null; max_buy_price: number | null; discount_pct: number | null;
+  sold_p25: number | null; sold_median: number | null; sold_p75: number | null;
+  sold_sample: number | null; median_hours_to_sell: number | null;
+  counterfeit_risk: "faible" | "moyen" | "eleve" | "impossible" | null;
+  misspelled_brand: string | null; favorite: boolean;
 };

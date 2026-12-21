@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import { EmptyState, PageHeader } from "@/components/ui";
+import { supabaseServer } from "@/lib/supabase/server";
+import { PageHeader } from "@/components/ui";
+import { FiltersEditor } from "./filters-editor";
 
 export const metadata: Metadata = { title: "Filtres" };
 
-export default function FiltresPage() {
+export default async function FiltresPage() {
+  const sb = await supabaseServer();
+  const { data } = await sb.from("filters").select("*").order("created_at");
   return (
     <>
       <PageHeader title="Filtres">Ce que le bot doit te signaler. Chaque filtre a son propre niveau d&apos;alerte.</PageHeader>
-      <EmptyState title="Aucun filtre pour l'instant">
-        <p>L&apos;éditeur de filtres (mots-clés, marques, tailles, prix, import d&apos;une URL de recherche Vinted) arrive en phase 2, avec le feed en temps réel.</p>
-      </EmptyState>
+      <FiltersEditor initial={data ?? []} />
     </>
   );
 }
