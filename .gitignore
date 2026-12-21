@@ -9,3 +9,4 @@ node_modules
 /screenshots/tmp
 test-results
 playwright-report
+.env*
