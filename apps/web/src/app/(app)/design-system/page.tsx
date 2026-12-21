@@ -47,17 +47,17 @@ export default async function DesignSystemPage() {
     <>
       <PageHeader title="Design system" actions={<ThemeSwitch />}>Référence des composants (développement uniquement).</PageHeader>
 
-      <h2 className="mb-3 text-lg font-bold">Cartes d&apos;annonce</h2>
+      <h2 className="mb-3 text-lg font-semibold">Cartes d&apos;annonce</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {list.map((l, i) => <ListingCard key={l.id} l={l} fresh={i === 0} />)}
       </div>
 
-      <h2 className="mb-3 mt-10 text-lg font-bold">Réglet de prix</h2>
+      <h2 className="mb-3 mt-10 text-lg font-semibold">Réglet de prix</h2>
       <Panel className="max-w-md">
         <Reglet p25={28} median={38} p75={46} price={16.3} maxBuy={27.1} sample={41} />
       </Panel>
 
-      <h2 className="mb-3 mt-10 text-lg font-bold">Boutons</h2>
+      <h2 className="mb-3 mt-10 text-lg font-semibold">Boutons</h2>
       <div className="flex flex-wrap gap-2">
         <Button>Acheter sur Vinted</Button>
         <Button variant="ruban">Activer les alertes</Button>
@@ -66,7 +66,7 @@ export default async function DesignSystemPage() {
         <Button disabled>Désactivé</Button>
       </div>
 
-      <h2 className="mb-3 mt-10 text-lg font-bold">État vide</h2>
+      <h2 className="mb-3 mt-10 text-lg font-semibold">État vide</h2>
       <EmptyState title="Aucun filtre pour l'instant" steps={[{ title: "Étape faite", text: "Exemple.", done: true }, { title: "Étape à faire", text: "Exemple." }]} />
     </>
   );

@@ -24,18 +24,18 @@ export default async function ReglagesPage() {
       <PageHeader title="Réglages" />
       <div className="grid max-w-3xl gap-4">
         <Panel aria-labelledby="t-calc">
-          <h2 id="t-calc" className="font-bold">Calcul des marges</h2>
+          <h2 id="t-calc" className="font-semibold">Calcul des marges</h2>
           <p className="mt-1 text-sm text-fil">Ces valeurs servent au prix d&apos;achat max affiché sur chaque annonce.</p>
           {settings ? <SettingsForm initial={settings} /> : <p className="mt-3 text-sm text-perte">Réglages introuvables pour ce compte.</p>}
         </Panel>
 
         <Panel aria-labelledby="t-theme">
-          <h2 id="t-theme" className="mb-3 font-bold">Apparence</h2>
+          <h2 id="t-theme" className="mb-3 font-semibold">Apparence</h2>
           <ThemeSwitch />
         </Panel>
 
         <Panel aria-labelledby="t-stock">
-          <h2 id="t-stock" className="font-bold">Espace de la base</h2>
+          <h2 id="t-stock" className="font-semibold">Espace de la base</h2>
           {u ? (
             <>
               <p className="mt-1 text-sm text-fil chiffres">
@@ -53,7 +53,7 @@ export default async function ReglagesPage() {
         </Panel>
 
         <Panel aria-labelledby="t-compte">
-          <h2 id="t-compte" className="font-bold">Compte</h2>
+          <h2 id="t-compte" className="font-semibold">Compte</h2>
           <p className="mt-1 text-sm text-fil">Connecté en tant que {email ?? "…"}</p>
           <div className="mt-3"><SignOut /></div>
         </Panel>

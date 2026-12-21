@@ -23,8 +23,9 @@ const isActive = (path: string, href: string) => path === href || path.startsWit
 export function SideNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Navigation principale" className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-trait bg-craie px-3 py-4 md:flex">
-      <Link href="/feed" className="mb-6 px-2"><Wordmark /></Link>
+    <nav aria-label="Navigation principale" className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-trait bg-craie/80 px-3 py-4 backdrop-blur-sm md:flex">
+      <Link href="/feed" className="mb-8 px-2"><Wordmark /></Link>
+      <p className="etiquette mb-2 px-2">Navigation</p>
       <ul className="flex flex-col gap-0.5">
         {[...MAIN.slice(0, 3), ...SECONDARY, MAIN[3]].map(({ href, label, Icon }) => {
           const active = isActive(path, href);
@@ -33,8 +34,9 @@ export function SideNav() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-10 items-center gap-3 rounded-md px-2 text-sm font-medium transition-colors duration-[var(--duration-instant)] ${active ? "bg-toile text-encre shadow-1 ring-1 ring-trait" : "text-fil hover:bg-toile/60 hover:text-encre"}`}
+                className={`relative flex h-10 items-center gap-3 rounded-md px-2 text-sm transition-colors duration-[var(--duration-instant)] ${active ? "bg-toile-2 text-encre" : "text-fil hover:bg-toile hover:text-encre"}`}
               >
+                {active ? <span className="absolute -left-3 inset-y-2 w-[2px] bg-ruban" aria-hidden /> : null}
                 <Icon className={active ? "text-encre" : ""} />
                 {label}
               </Link>
@@ -66,7 +68,7 @@ export function TopBar() {
 export function BottomNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Navigation principale" className="pb-sur fixed inset-x-0 bottom-0 z-30 border-t border-trait bg-toile md:hidden">
+    <nav aria-label="Navigation principale" className="pb-sur fixed inset-x-0 bottom-0 z-30 border-t border-trait bg-craie/95 backdrop-blur-md md:hidden">
       <ul className="grid grid-cols-4">
         {MAIN.map(({ href, label, Icon }) => {
           const active = isActive(path, href);
@@ -75,10 +77,10 @@ export function BottomNav() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${active ? "text-encre" : "text-fil"}`}
+                className={`relative flex h-14 flex-col items-center justify-center gap-1 font-mono text-[10.5px] uppercase tracking-[0.06em] ${active ? "text-encre" : "text-fil"}`}
               >
-                {/* Repère actif : un bout de ruban en haut */}
-                {active ? <span className="absolute inset-x-6 top-0 h-[3px] bg-ruban" aria-hidden /> : null}
+                {/* Repère actif : un trait de signal en haut */}
+                {active ? <span className="absolute inset-x-7 top-0 h-[2px] bg-ruban shadow-[0_0_12px_var(--lueur)]" aria-hidden /> : null}
                 <Icon />
                 {label}
               </Link>

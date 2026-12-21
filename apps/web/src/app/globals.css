@@ -1,51 +1,54 @@
 @import "tailwindcss";
 
-/* ==========================================================================
-   Flair — design system « Atelier »
-   L'univers du tailleur : craie, toile, encre, et un ruban de mesure jaune.
-   Voir DESIGN.md pour les règles d'usage.
-   ========================================================================== */
-
 @custom-variant dark (&:where([data-theme="sombre"], [data-theme="sombre"] *));
 
+/* ==========================================================================
+   Flair — design system « Signal »
+   Un instrument de mesure : fond noir mat, grille fine, chiffres en mono,
+   un seul accent (le signal citron) qui veut dire « bonne affaire ».
+   Voir DESIGN.md pour les règles d'usage.
+   ========================================================================== */
 :root {
-  /* Couleurs — mode clair */
-  --craie: #ecebe6;        /* fond de page : gris craie, pas crème */
-  --toile: #ffffff;        /* surfaces : cartes, panneaux */
-  --toile-2: #f6f5f1;      /* surface en retrait : champs, zones secondaires */
-  --encre: #17181b;        /* texte principal */
-  --fil: #5f5f5a;          /* texte secondaire (contraste AA sur craie et toile) */
-  --trait: #d4d2ca;        /* filets, bordures */
-  --trait-fort: #b9b7ad;
-  --ruban: #f2b300;        /* l'unique accent : le ruban de mesure */
-  --ruban-encre: #17181b;  /* texte posé sur le ruban */
-  --ruban-texte: #8a6400;  /* ruban lisible en texte sur fond clair (AA) */
-  --perte: #b42318;        /* argent perdu, erreurs — jamais décoratif */
-  --ok: #1f6f43;           /* bot en ligne */
-  --voile: rgb(23 24 27 / 0.55);
-
-  --ombre-1: 0 1px 0 rgb(23 24 27 / 0.06);
-  --ombre-2: 0 1px 2px rgb(23 24 27 / 0.08), 0 8px 24px -12px rgb(23 24 27 / 0.18);
-
+  /* Mode clair (secondaire) : papier millimétré */
+  --craie: #eef0ec;        /* fond */
+  --toile: #f9faf7;        /* surfaces */
+  --toile-2: #e4e7e1;      /* surfaces en retrait, champs */
+  --encre: #0b0d0c;        /* texte principal */
+  --fil: #565c57;          /* texte secondaire (AA) */
+  --trait: #cdd2cb;        /* filets */
+  --trait-fort: #a7aea6;
+  --ruban: #c6f432;        /* le signal */
+  --ruban-encre: #0b0d0c;  /* texte posé sur le signal */
+  --ruban-texte: #3f5a00;  /* signal lisible en texte sur fond clair (AA) */
+  --perte: #c2261b;
+  --ok: #3f7a00;
+  --voile: rgb(11 13 12 / 0.55);
+  --grille: rgb(11 13 12 / 0.05);
+  --lueur: transparent;
+  --ombre-1: 0 0 0 transparent;
+  --ombre-2: 0 1px 2px rgb(11 13 12 / 0.08), 0 12px 32px -16px rgb(11 13 12 / 0.25);
   color-scheme: light;
 }
 
 [data-theme="sombre"] {
-  --craie: #131412;
-  --toile: #1b1c19;
-  --toile-2: #222320;
-  --encre: #e9e7e0;
-  --fil: #a3a198;
-  --trait: #2f302c;
-  --trait-fort: #45463f;
-  --ruban: #f2b300;
-  --ruban-encre: #131412;
-  --ruban-texte: #f2b300;
-  --perte: #f97066;
-  --ok: #4ac287;
-  --voile: rgb(0 0 0 / 0.6);
-  --ombre-1: 0 1px 0 rgb(0 0 0 / 0.4);
-  --ombre-2: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  /* Mode sombre (par défaut) : noir mat, pas bleu nuit */
+  --craie: #08090a;
+  --toile: #0f1112;
+  --toile-2: #16191a;
+  --encre: #eceee9;
+  --fil: #8d948e;
+  --trait: #1f2423;
+  --trait-fort: #343b39;
+  --ruban: #c6f432;
+  --ruban-encre: #0b0d0c;
+  --ruban-texte: #c6f432;
+  --perte: #ff5a47;
+  --ok: #c6f432;
+  --voile: rgb(0 0 0 / 0.7);
+  --grille: rgb(236 238 233 / 0.035);
+  --lueur: rgb(198 244 50 / 0.35);
+  --ombre-1: 0 0 0 transparent;
+  --ombre-2: 0 0 0 1px var(--trait), 0 24px 48px -24px rgb(0 0 0 / 0.9);
   color-scheme: dark;
 }
 
@@ -63,8 +66,10 @@
   --color-perte: var(--perte);
   --color-ok: var(--ok);
   --color-voile: var(--voile);
+  --color-grille: var(--grille);
 
-  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   /* Échelle typographique (rapport ≈ 1,2, base 15 px) */
   --text-micro: 0.6875rem;   /* 11 px — graduations du réglet */
@@ -80,9 +85,9 @@
 
   /* Rayons : petits et hiérarchisés (pas de rounded-2xl partout) */
   --radius-xs: 2px;          /* badges, graduations */
-  --radius-sm: 4px;          /* photos, champs */
-  --radius-md: 6px;          /* cartes, boutons */
-  --radius-lg: 10px;         /* feuilles mobiles (bottom sheet) */
+  --radius-sm: 2px;          /* photos, champs */
+  --radius-md: 3px;          /* cartes, boutons : arêtes nettes */
+  --radius-lg: 6px;          /* feuilles mobiles */
 
   --shadow-1: var(--ombre-1);
   --shadow-2: var(--ombre-2);
@@ -105,7 +110,11 @@
     font-family: var(--font-sans);
     font-size: var(--text-base);
     line-height: 1.5;
-    font-feature-settings: "ss01";
+    background-image:
+      linear-gradient(var(--grille) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grille) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
   }
   /* Chiffres : alignés en colonne dans les tableaux et listes de valeurs.
@@ -113,8 +122,11 @@
   table, .colonnes {
     font-variant-numeric: tabular-nums;
   }
+  /* Tous les chiffres sont en mono : lecture d'instrument */
   .chiffres {
-    font-variant-numeric: lining-nums;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
   }
   :focus-visible {
     outline: 2px solid var(--ruban);
@@ -132,6 +144,43 @@
   from { opacity: 0; transform: translateY(-6px) scale(0.985); }
   to   { opacity: 1; transform: none; }
 }
+/* Étiquette d'instrument : mono, capitales, espacée */
+.etiquette {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  line-height: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fil);
+}
+
+/* Cadre HUD : coins marqués, comme un viseur */
+.hud { position: relative; }
+.hud::before, .hud::after {
+  content: "";
+  position: absolute;
+  width: 10px; height: 10px;
+  pointer-events: none;
+  border-color: var(--trait-fort);
+  border-style: solid;
+}
+.hud::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+.hud::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+
+/* Voyant « en direct » qui respire */
+@keyframes pouls {
+  0%, 100% { box-shadow: 0 0 0 0 var(--lueur); }
+  50% { box-shadow: 0 0 0 5px transparent; }
+}
+.voyant { animation: pouls 2s ease-in-out infinite; }
+
+/* Ligne de balayage, uniquement sur la landing */
+@keyframes balaye {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+.balayage { animation: balaye 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+
 .anim-pose { animation: pose var(--duration-pose) var(--ease-couture) both; }
 
 /* Skeleton : un fil qui passe, pas un clignotement */

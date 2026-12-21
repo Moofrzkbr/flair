@@ -1,14 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-// Une seule famille, utilisée avec intention : 400 texte, 500 interface, 700 chiffres forts, 800 titres.
-const schibsted = Schibsted_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-schibsted",
-  display: "swap",
-});
+// Geist pour les mots, Geist Mono pour les chiffres et les étiquettes d'instrument.
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Flair", template: "%s — Flair" },
@@ -23,17 +19,17 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ecebe6" },
-    { media: "(prefers-color-scheme: dark)", color: "#131412" },
+    { media: "(prefers-color-scheme: light)", color: "#eef0ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#08090a" },
   ],
 };
 
 // Appliqué avant l'affichage pour éviter le « flash » de mauvais thème.
-const themeScript = `(function(){try{var t=localStorage.getItem('flair-theme')||'auto';var d=t==='sombre'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'sombre':'clair';}catch(e){}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem('flair-theme')||'sombre';var d=t==='sombre'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'sombre':'clair';}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={schibsted.variable} suppressHydrationWarning>
+    <html lang="fr" className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

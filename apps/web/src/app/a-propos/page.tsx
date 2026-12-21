@@ -8,7 +8,7 @@ export default function AProposPage() {
   return (
     <div className="pt-sur mx-auto max-w-2xl px-5 py-10">
       <Link href="/" className="mb-10 inline-block"><Wordmark /></Link>
-      <h1 className="text-3xl font-extrabold tracking-[-0.03em]">Risques et limites</h1>
+      <h1 className="text-3xl font-semibold tracking-[-0.03em]">Risques et limites</h1>
       <div className="mt-6 flex flex-col gap-5 text-base leading-relaxed text-encre">
         <p><strong>Flair n&apos;est pas affilié à Vinted.</strong> Vinted ne fournit pas d&apos;API publique : le bot lit les pages de recherche publiques, depuis un seul compte, à un rythme réglable, et ralentit de lui-même si Vinted répond par des erreurs.</p>
         <p><strong>L&apos;automatisation peut aller contre les conditions d&apos;utilisation de Vinted.</strong> Ton compte peut être limité ou suspendu. Garde un rythme de requêtes raisonnable et n&apos;utilise pas Flair sur un compte que tu ne peux pas te permettre de perdre.</p>

@@ -1,4 +1,19 @@
-# Design system « Atelier »
+# Design « Signal » (refonte du 21/12/2026)
+
+Direction choisie avec le plugin UI UX Pro Max (recommandation : tableau de bord sombre, chiffres en mono, un seul accent), adaptée pour ne pas faire « généré par IA ».
+
+- **Fond** noir mat `#08090a` (pas de bleu nuit), grille fine de 32 px comme du papier millimétré. Sombre par défaut, clair en option.
+- **Un seul accent** : le signal citron `#c6f432`. Il veut dire « bonne affaire / achat max / en ligne ». Jamais décoratif.
+- **Polices** : Geist pour les mots, Geist Mono pour tous les chiffres (`.chiffres`) et les étiquettes d'instrument (`.etiquette`, capitales espacées).
+- **Cadres HUD** (`.hud`) : coins marqués comme un viseur, arêtes nettes (rayons 2–3 px), filets de 1 px.
+- **Mouvement** : voyant qui respire (`.voyant`), balayage sur la règle de la landing, rien d'autre. Désactivé si « réduire les animations ».
+- Interdits conservés : pas de dégradés violets, pas de verre dépoli décoratif, pas d'emoji, pas de cartes « +12 % ».
+
+Les noms de tokens (craie, toile, encre, ruban…) sont gardés de l'ancien système pour ne pas tout renommer : `ruban` = le signal.
+
+---
+
+# Design system « Signal »
 
 **L'idée :** l'outil d'un tailleur pointilleux. La craie, la toile, l'encre et un **ruban de mesure jaune**. Flair mesure les prix comme un tailleur mesure un vêtement. Toute l'identité découle de cette image, et l'élément signature est le **réglet de prix**.
 

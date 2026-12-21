@@ -14,7 +14,7 @@ export function applyTheme(t: Theme) {
   document.documentElement.dataset.theme = dark ? "sombre" : "clair";
 }
 
-const readTheme = () => (localStorage.getItem("flair-theme") as Theme | null) ?? "auto";
+const readTheme = () => (localStorage.getItem("flair-theme") as Theme | null) ?? "sombre";
 function subscribe(cb: () => void) {
   window.addEventListener("flair-theme", cb);
   window.addEventListener("storage", cb);
@@ -26,7 +26,7 @@ function subscribe(cb: () => void) {
 
 export function ThemeSwitch() {
   // Le choix est gardé dans le navigateur ; on s'y abonne (pas de setState dans un effet).
-  const theme = useSyncExternalStore(subscribe, readTheme, () => "auto" as Theme);
+  const theme = useSyncExternalStore(subscribe, readTheme, () => "sombre" as Theme);
   const setTheme = (t: Theme) => {
     localStorage.setItem("flair-theme", t);
     window.dispatchEvent(new Event("flair-theme"));

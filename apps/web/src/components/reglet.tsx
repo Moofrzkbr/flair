@@ -35,7 +35,7 @@ export function Reglet({ p25, median, p75, price, maxBuy, sample, className }: R
     <figure className={className} aria-label={label} role="img">
       <svg className="block h-[30px] w-full overflow-visible" aria-hidden>
         {/* Bande P25–P75 : là où se vend la moitié des articles */}
-        <rect x={x(p25)} y={11} width={w(p25, p75)} height={8} fill="var(--trait)" />
+        <rect x={x(p25)} y={11} width={w(p25, p75)} height={8} fill="var(--trait-fort)" opacity={0.55} />
         {/* Graduations du ruban */}
         <line x1="3%" x2="97%" y1={19} y2={19} stroke="var(--trait-fort)" />
         {Array.from({ length: TICKS + 1 }, (_, i) => {
@@ -45,16 +45,16 @@ export function Reglet({ p25, median, p75, price, maxBuy, sample, className }: R
         {/* Médiane des ventes */}
         <line x1={x(median)} x2={x(median)} y1={8} y2={25} stroke="var(--fil)" strokeWidth={1.5} />
         {/* Prix d'achat max : au-delà, on ne gagne plus assez */}
-        {maxBuy ? <line x1={x(maxBuy)} x2={x(maxBuy)} y1={5} y2={25} stroke="var(--ruban)" strokeWidth={3} /> : null}
+        {maxBuy ? <line x1={x(maxBuy)} x2={x(maxBuy)} y1={5} y2={25} stroke="var(--ruban)" strokeWidth={2} /> : null}
         {/* L'annonce : un repère triangulaire posé sur la règle */}
         <svg x={x(price)} y={0} overflow="visible">
           <path d="M -5 1 L 5 1 L 0 9 Z" fill="var(--encre)" />
           <line x1={0} x2={0} y1={9} y2={19} stroke="var(--encre)" strokeWidth={1.5} />
         </svg>
       </svg>
-      <figcaption className="mt-1 flex justify-between gap-1 whitespace-nowrap text-micro text-fil chiffres">
+      <figcaption className="mt-1 flex justify-between gap-1 whitespace-nowrap text-[10.5px] text-fil chiffres">
         <span>{eurCourt(p25)}</span>
-        <span className="font-semibold text-encre">méd. {eurCourt(median)}{sample ? <span className="font-normal text-fil"> ({sample} ventes)</span> : null}</span>
+        <span className="text-encre">méd. {eurCourt(median)}{sample ? <span className="font-normal text-fil"> ({sample} ventes)</span> : null}</span>
         <span>{eurCourt(p75)}</span>
       </figcaption>
     </figure>

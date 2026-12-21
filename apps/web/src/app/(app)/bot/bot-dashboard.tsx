@@ -90,7 +90,7 @@ export function BotDashboard() {
       <Panel>
         <div className="flex items-center gap-3">
           <span className={`h-3 w-3 rounded-full ${online ? "bg-ok" : "bg-perte"}`} aria-hidden />
-          <p className="text-xl font-bold tracking-[-0.02em]">{online ? "En ligne" : `Hors ligne depuis ${now ? age(beat, now) : "…"}`}</p>
+          <p className="text-xl font-semibold tracking-[-0.02em]">{online ? "En ligne" : `Hors ligne depuis ${now ? age(beat, now) : "…"}`}</p>
         </div>
         {backoff ? (
           <p className="mt-2 rounded-sm bg-toile-2 px-3 py-2 text-sm text-encre">
@@ -110,7 +110,7 @@ export function BotDashboard() {
 
       <div className="flex flex-col gap-4">
         <Panel>
-          <h2 className="font-bold">À distance</h2>
+          <h2 className="font-semibold">À distance</h2>
           <p className="mt-1 text-sm text-fil">Le bot lit la commande au prochain battement, même si tu n&apos;es pas devant le PC.</p>
           <div className="mt-3 flex flex-col gap-2">
             {COMMANDS.map((c) => (
@@ -129,7 +129,7 @@ export function BotDashboard() {
           ) : null}
         </Panel>
         <Panel>
-          <h2 className="font-bold">Journal</h2>
+          <h2 className="font-semibold">Journal</h2>
           {events.length === 0 ? (
             <p className="mt-1 text-sm text-fil">Aucun événement enregistré.</p>
           ) : (

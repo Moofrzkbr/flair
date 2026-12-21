@@ -11,7 +11,7 @@ export default function ConnexionPage() {
     <div className="pt-sur grid min-h-dvh place-items-center px-4 py-10">
       <div className="w-full max-w-sm">
         <Link href="/" className="mb-8 inline-block"><Wordmark /></Link>
-        <h1 className="text-2xl font-extrabold tracking-[-0.03em]">Connexion</h1>
+        <h1 className="text-2xl font-semibold tracking-[-0.03em]">Connexion</h1>
         <p className="mt-1 text-fil">Flair est un outil personnel : un seul compte peut être créé.</p>
         <Suspense fallback={<div className="mt-6 h-56 squelette" />}>
           <LoginForm />

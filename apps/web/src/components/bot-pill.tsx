@@ -58,8 +58,8 @@ export function BotPill({ compact = false }: { compact?: boolean }) {
   const online = Boolean(status) && now - beat < OFFLINE_AFTER_MS;
   const text = !status ? "Bot jamais connecté" : online ? "Bot en ligne" : `Bot hors ligne depuis ${age(beat, now)}`;
   return (
-    <span className="inline-flex items-center gap-2 text-xs font-medium text-fil" title={text}>
-      <span className={`h-2 w-2 rounded-full ${online ? "bg-ok" : "bg-trait-fort"}`} aria-hidden />
+    <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-fil" title={text}>
+      <span className={`h-2 w-2 rounded-full ${online ? "voyant bg-ok" : "bg-perte/70"}`} aria-hidden />
       <span className={compact ? "sr-only" : ""}>{text}</span>
     </span>
   );
