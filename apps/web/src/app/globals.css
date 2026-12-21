@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Flair — design system « Atelier »
+   L'univers du tailleur : craie, toile, encre, et un ruban de mesure jaune.
+   Voir DESIGN.md pour les règles d'usage.
+   ========================================================================== */
+
+@custom-variant dark (&:where([data-theme="sombre"], [data-theme="sombre"] *));
+
+:root {
+  /* Couleurs — mode clair */
+  --craie: #ecebe6;        /* fond de page : gris craie, pas crème */
+  --toile: #ffffff;        /* surfaces : cartes, panneaux */
+  --toile-2: #f6f5f1;      /* surface en retrait : champs, zones secondaires */
+  --encre: #17181b;        /* texte principal */
+  --fil: #5f5f5a;          /* texte secondaire (contraste AA sur craie et toile) */
+  --trait: #d4d2ca;        /* filets, bordures */
+  --trait-fort: #b9b7ad;
+  --ruban: #f2b300;        /* l'unique accent : le ruban de mesure */
+  --ruban-encre: #17181b;  /* texte posé sur le ruban */
+  --ruban-texte: #8a6400;  /* ruban lisible en texte sur fond clair (AA) */
+  --perte: #b42318;        /* argent perdu, erreurs — jamais décoratif */
+  --ok: #1f6f43;           /* bot en ligne */
+  --voile: rgb(23 24 27 / 0.55);
+
+  --ombre-1: 0 1px 0 rgb(23 24 27 / 0.06);
+  --ombre-2: 0 1px 2px rgb(23 24 27 / 0.08), 0 8px 24px -12px rgb(23 24 27 / 0.18);
+
+  color-scheme: light;
+}
+
+[data-theme="sombre"] {
+  --craie: #131412;
+  --toile: #1b1c19;
+  --toile-2: #222320;
+  --encre: #e9e7e0;
+  --fil: #a3a198;
+  --trait: #2f302c;
+  --trait-fort: #45463f;
+  --ruban: #f2b300;
+  --ruban-encre: #131412;
+  --ruban-texte: #f2b300;
+  --perte: #f97066;
+  --ok: #4ac287;
+  --voile: rgb(0 0 0 / 0.6);
+  --ombre-1: 0 1px 0 rgb(0 0 0 / 0.4);
+  --ombre-2: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-craie: var(--craie);
+  --color-toile: var(--toile);
+  --color-toile-2: var(--toile-2);
+  --color-encre: var(--encre);
+  --color-fil: var(--fil);
+  --color-trait: var(--trait);
+  --color-trait-fort: var(--trait-fort);
+  --color-ruban: var(--ruban);
+  --color-ruban-encre: var(--ruban-encre);
+  --color-ruban-texte: var(--ruban-texte);
+  --color-perte: var(--perte);
+  --color-ok: var(--ok);
+  --color-voile: var(--voile);
+
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+
+  /* Échelle typographique (rapport ≈ 1,2, base 15 px) */
+  --text-micro: 0.6875rem;   /* 11 px — graduations du réglet */
+  --text-micro--line-height: 1rem;
+  --text-xs: 0.75rem;        /* 12 px */
+  --text-sm: 0.8125rem;      /* 13 px */
+  --text-base: 0.9375rem;    /* 15 px */
+  --text-lg: 1.125rem;       /* 18 px */
+  --text-xl: 1.375rem;       /* 22 px */
+  --text-2xl: 1.75rem;       /* 28 px */
+  --text-3xl: 2.25rem;       /* 36 px */
+  --text-4xl: 3.25rem;       /* 52 px */
+
+  /* Rayons : petits et hiérarchisés (pas de rounded-2xl partout) */
+  --radius-xs: 2px;          /* badges, graduations */
+  --radius-sm: 4px;          /* photos, champs */
+  --radius-md: 6px;          /* cartes, boutons */
+  --radius-lg: 10px;         /* feuilles mobiles (bottom sheet) */
+
+  --shadow-1: var(--ombre-1);
+  --shadow-2: var(--ombre-2);
+
+  /* Durées d'animation */
+  --duration-instant: 90ms;
+  --duration-rapide: 160ms;
+  --duration-pose: 280ms;
+  --ease-couture: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--craie);
+    color: var(--encre);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    font-feature-settings: "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Chiffres : alignés en colonne dans les tableaux et listes de valeurs.
+     (Les gros prix restent en chiffres proportionnels : la virgule tabulaire fait « 16 , 30 ».) */
+  table, .colonnes {
+    font-variant-numeric: tabular-nums;
+  }
+  .chiffres {
+    font-variant-numeric: lining-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ruban);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+  ::selection {
+    background: var(--ruban);
+    color: var(--ruban-encre);
+  }
+}
+
+/* Arrivée d'une nouvelle annonce : elle « se pose » sur la table. */
+@keyframes pose {
+  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+.anim-pose { animation: pose var(--duration-pose) var(--ease-couture) both; }
+
+/* Skeleton : un fil qui passe, pas un clignotement */
+@keyframes fil {
+  from { background-position: -200% 0; }
+  to   { background-position: 200% 0; }
+}
+.squelette {
+  background: linear-gradient(90deg, var(--toile-2) 30%, var(--trait) 50%, var(--toile-2) 70%);
+  background-size: 200% 100%;
+  animation: fil 1.6s linear infinite;
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Barre du bas sur iPhone : respecte l'encoche */
+.pb-sur { padding-bottom: env(safe-area-inset-bottom); }
+.pt-sur { padding-top: env(safe-area-inset-top); }
