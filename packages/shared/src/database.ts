@@ -200,6 +200,11 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      niche_ranking: { Args: { p_days?: number; p_min_sales?: number }; Returns: NicheRank[] };
+      niche_history: {
+        Args: { p_niche: number; p_days?: number };
+        Returns: { day: string; sold: number; active: number; sold_median: number | null; active_median: number | null }[];
+      };
       feed: {
         Args: { p_limit?: number; p_before?: string | null; p_filter?: string | null; p_sort?: string };
         Returns: FeedRow[];
@@ -227,4 +232,12 @@ export type FeedRow = {
   sold_sample: number | null; median_hours_to_sell: number | null;
   counterfeit_risk: "faible" | "moyen" | "eleve" | "impossible" | null;
   misspelled_brand: string | null; favorite: boolean;
+};
+
+/** Une ligne de niche_ranking() : tous les chiffres sont calculés en SQL */
+export type NicheRank = {
+  niche_id: number; label: string; brand: string | null; category: string | null; size: string | null;
+  sold: number; sold_per_day: number; active: number; sold_median: number | null; buy_typical: number | null;
+  est_margin: number | null; median_hours_to_sell: number | null; trend_pct: number | null;
+  note_demande: number; note_marge: number; note_concurrence: number; score: number | null;
 };

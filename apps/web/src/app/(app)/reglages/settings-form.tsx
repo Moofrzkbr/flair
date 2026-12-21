@@ -19,9 +19,15 @@ export function SettingsForm({ initial }: { initial: UserSettings }) {
     min_margin: String(initial.min_margin),
     default_shipping: String(initial.default_shipping),
   });
+  const [weights, setWeights] = useState({
+    demande: Math.round(initial.score_weights.demande * 100),
+    marge: Math.round(initial.score_weights.marge * 100),
+    concurrence: Math.round(initial.score_weights.concurrence * 100),
+  });
+  const totalW = weights.demande + weights.marge + weights.concurrence;
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const num = (k: Key) => Number(values[k].replace(",", "."));
-  const valid = FIELDS.every((f) => Number.isFinite(num(f.key)) && num(f.key) >= 0);
+  const valid = FIELDS.every((f) => Number.isFinite(num(f.key)) && num(f.key) >= 0) && totalW > 0;
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -29,7 +35,12 @@ export function SettingsForm({ initial }: { initial: UserSettings }) {
     setState("saving");
     const { error } = await supabaseBrowser()
       .from("user_settings")
-      .update({ monthly_goal: num("monthly_goal"), min_margin: num("min_margin"), default_shipping: num("default_shipping") })
+      .update({
+        monthly_goal: num("monthly_goal"),
+        min_margin: num("min_margin"),
+        default_shipping: num("default_shipping"),
+        score_weights: { demande: weights.demande / totalW, marge: weights.marge / totalW, concurrence: weights.concurrence / totalW },
+      })
       .eq("user_id", initial.user_id);
     setState(error ? "error" : "saved");
   }
@@ -56,6 +67,21 @@ export function SettingsForm({ initial }: { initial: UserSettings }) {
       <p className="rounded-sm bg-toile-2 px-3 py-2 text-sm text-fil chiffres">
         Exemple : un article qui se revend 30 € ne doit pas coûter plus de <strong className="text-encre">{eur(example)}</strong> (frais de protection inclus).
       </p>
+      <fieldset className="mt-3 grid gap-3 border-t border-trait pt-4">
+        <legend className="etiquette mb-2">Poids du score Jarvis</legend>
+        {(["demande", "marge", "concurrence"] as const).map((k) => (
+          <label key={k} className="grid grid-cols-[7rem_1fr_3.5rem] items-center gap-3 text-sm">
+            <span className="capitalize">{k}</span>
+            <input
+              type="range" min={0} max={100} step={5} value={weights[k]}
+              onChange={(e) => { setWeights({ ...weights, [k]: Number(e.target.value) }); setState("idle"); }}
+              className="accent-[var(--ruban)]"
+            />
+            <span className="text-right chiffres">{totalW ? Math.round((weights[k] / totalW) * 100) : 0} %</span>
+          </label>
+        ))}
+        <p className="text-xs text-fil">Les pourcentages sont recalculés pour faire 100 %.</p>
+      </fieldset>
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={!valid || state === "saving"}>{state === "saving" ? "Enregistrement…" : "Enregistrer"}</Button>
         <span role="status" className="text-sm text-fil">
