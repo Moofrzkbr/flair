@@ -36,18 +36,39 @@ export function parseCondition(status: unknown, statusId: unknown): Condition | 
 }
 
 function parsePhotos(raw: J): VItem["photos"] {
-  const list = Array.isArray(raw.photos) ? raw.photos : raw.photo ? [raw.photo] : [];
-  return list
-    .map((p) => {
+  const list = Array.isArray(raw.photos) && raw.photos.length ? raw.photos : raw.photo ? [raw.photo] : [];
+  const thumbUrls: (string | null)[] = (Array.isArray(raw.thumbnailUrls) ? raw.thumbnailUrls : []).map((t) => str(t) ?? str(obj(t)?.url));
+  const out = list
+    .map((p, i) => {
+      // nouveau format : la photo peut être un simple lien
+      if (typeof p === "string") return { url: p, thumb: thumbUrls[i] ?? null, width: null, height: null };
       const o = obj(p);
       if (!o) return null;
       const thumbs = Array.isArray(o.thumbnails) ? o.thumbnails.map(obj).filter(Boolean) as J[] : [];
       const thumb = thumbs.find((t) => /310|medium/.test(String(t.type ?? ""))) ?? thumbs[0];
-      const url = str(o.full_size_url) ?? str(o.url);
+      const url = str(o.full_size_url) ?? str(o.fullSizeUrl) ?? str(o.url) ?? str(o.thumbnailUrl);
       if (!url) return null;
-      return { url, thumb: thumb ? str(thumb.url) : null, width: num(o.width), height: num(o.height) };
+      return { url, thumb: (thumb ? str(thumb.url) : null) ?? str(o.thumbnailUrl) ?? thumbUrls[i] ?? null, width: num(o.width), height: num(o.height) };
     })
     .filter((p): p is VItem["photos"][number] => p !== null);
+  if (!out.length) {
+    const t = str(raw.thumbnailUrl) ?? thumbUrls.find(Boolean) ?? null;
+    if (t) out.push({ url: t, thumb: t, width: null, height: null });
+  }
+  return out;
+}
+
+/**
+ * Nouveau format du catalogue : la vignette dit « marque » (ligne 1) et « taille · état » (ligne 2).
+ * Ex. firstLine = "BTS", secondLine = "L · Très bon état".
+ */
+export function parseItemBox(box: unknown): { brand: string | null; size: string | null; status: string | null } {
+  const b = obj(box);
+  const brand = str(b?.firstLine);
+  const parts = (str(b?.secondLine) ?? "").split(/\s*·\s*/).map((x) => x.trim()).filter(Boolean);
+  const status = parts.find((x) => parseCondition(x, null)) ?? null;
+  const size = parts.filter((x) => x !== status).join(" / ") || null;
+  return { brand: brand && brand !== "$undefined" ? brand : null, size, status };
 }
 
 function parsePostedAt(raw: J): Date | null {
@@ -66,6 +87,8 @@ function parseState(raw: J): VItem["state"] {
   return "active";
 }
 
+const absolute = (u: string, base: string) => (u.startsWith("http") ? u : `${base}${u.startsWith("/") ? "" : "/"}${u}`);
+
 export function parseItem(input: unknown, base = "https://www.vinted.fr"): VItem | null {
   const raw = obj(obj(input)?.item) ?? obj(input);
   if (!raw) return null;
@@ -76,25 +99,26 @@ export function parseItem(input: unknown, base = "https://www.vinted.fr"): VItem
   const user = obj(raw.user);
   const path = str(raw.path);
   const brand = obj(raw.brand_dto) ?? obj(raw.brand);
+  const box = parseItemBox(raw.itemBox);
   return {
     id,
-    url: str(raw.url) ?? (path ? `${base}${path}` : `${base}/items/${id}`),
+    url: absolute(str(raw.url) ?? path ?? `/items/${id}`, base),
     title,
     description: str(raw.description),
     price,
-    currency: str(obj(raw.price)?.currency_code) ?? str(raw.currency) ?? "EUR",
-    brandTitle: first(str(raw.brand_title), str(brand?.title)),
+    currency: str(obj(raw.price)?.currency_code) ?? str(obj(raw.price)?.currencyCode) ?? str(raw.currency) ?? "EUR",
+    brandTitle: first(str(raw.brand_title), str(raw.brandTitle), str(brand?.title), box.brand),
     vintedBrandId: first(num(raw.brand_id), num(brand?.id)),
     vintedCatalogId: num(raw.catalog_id),
     catalogTitle: first(str(raw.catalog_title), str(obj(raw.catalog)?.title)),
-    size: first(str(raw.size_title), str(raw.size)),
+    size: first(str(raw.size_title), str(raw.sizeTitle), str(raw.size), box.size),
     vintedSizeId: num(raw.size_id),
-    condition: parseCondition(raw.status ?? raw.status_title, raw.status_id),
+    condition: parseCondition(raw.status ?? raw.status_title ?? box.status, raw.status_id),
     color: first(str(raw.color1), str(obj(raw.color1_dto)?.title)),
     material: first(str(raw.material), str(obj(raw.material_dto)?.title)),
     photos: parsePhotos(raw),
     postedAt: parsePostedAt(raw),
-    favourites: first(num(raw.favourite_count), num(raw.favourites_count)),
+    favourites: first(num(raw.favourite_count), num(raw.favourites_count), num(raw.favouriteCount)),
     views: first(num(raw.view_count), num(raw.views_count)),
     seller: user && num(user.id) ? { id: num(user.id)!, login: str(user.login) ?? `membre ${num(user.id)}` } : null,
     country: first(str(user?.country_iso_code), str(raw.country_iso_code)),

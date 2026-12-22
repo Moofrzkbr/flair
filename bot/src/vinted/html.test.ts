@@ -34,3 +34,30 @@ describe("pages publiques Vinted", () => {
     expect(p?.photos).toHaveLength(2);
   });
 });
+
+describe("format réel fin 2026", () => {
+  it("catalogue : champs camelCase et vignette « marque / taille · état »", () => {
+    const real = {
+      id: 11296379472, title: "BTS Camiseta gráfica negra", url: "/items/11296379472-bts-camiseta-grafica",
+      favouriteCount: 7, price: { amount: "17.00", currencyCode: "EUR" }, serviceFee: { amount: "1.55", currencyCode: "EUR" },
+      thumbnailUrl: "https://images1.vinted.net/t/04_x/310x430/1.jpeg", thumbnailUrls: ["https://images1.vinted.net/t/04_x/310x430/1.jpeg"],
+      user: { id: 222439125, photo: null, isBusiness: true }, photos: [{ url: "https://images1.vinted.net/t/04_x/f800/1.jpeg" }],
+      itemBox: { firstLine: "BTS", secondLine: "L · Très bon état", accessibilityLabel: "…" },
+    };
+    const c = JSON.stringify(`5:${JSON.stringify({ items: [real] })}`);
+    const r = parseCatalogPage(`<script>self.__next_f.push([1,${c}])</script>`, "https://www.vinted.fr");
+    expect(r.items[0]).toMatchObject({
+      id: 11296379472, price: 17, currency: "EUR", brandTitle: "BTS", size: "L", condition: "tres_bon", favourites: 7,
+      url: "https://www.vinted.fr/items/11296379472-bts-camiseta-grafica", seller: { id: 222439125 },
+    });
+    expect(r.items[0].photos[0]).toMatchObject({ url: "https://images1.vinted.net/t/04_x/f800/1.jpeg" });
+  });
+  it("fiche : fiche produit schema.org (vendue)", () => {
+    const ld = { "@context": "https://schema.org", "@type": "Product", name: "Veste Carhartt", description: "Très peu portée",
+      image: ["https://img/1.jpg", "https://img/2.jpg"], brand: { "@type": "Brand", name: "Carhartt" },
+      offers: { "@type": "Offer", price: "24.00", priceCurrency: "EUR", availability: "https://schema.org/SoldOut", url: "https://www.vinted.fr/items/5-veste" } };
+    const p = parseItemPage(`<script type="application/ld+json">${JSON.stringify(ld)}</script>`, 5, "https://www.vinted.fr");
+    expect(p).toMatchObject({ id: 5, title: "Veste Carhartt", price: 24, brandTitle: "Carhartt", state: "sold", description: "Très peu portée" });
+    expect(p?.photos).toHaveLength(2);
+  });
+});

@@ -110,8 +110,59 @@ export function parseCatalogPage(html: string, base: string): { items: VItem[]; 
   return { items: tiles, method: tiles.length ? "vignettes" : "aucune" };
 }
 
+/** Blocs « fiche produit » standard (schema.org, ceux que lit Google) présents dans la page. */
+export function jsonLd(html: string): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = [];
+  for (const m of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    try {
+      const j = JSON.parse(m[1]) as unknown;
+      const list = Array.isArray(j) ? j : [j];
+      for (const x of list) {
+        const o = x as Record<string, unknown>;
+        if (Array.isArray(o["@graph"])) out.push(...(o["@graph"] as Record<string, unknown>[]));
+        else out.push(o);
+      }
+    } catch {
+      /* bloc illisible */
+    }
+  }
+  return out;
+}
+
+const s = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : typeof v === "number" ? String(v) : null);
+
+/** Fiche produit schema.org → annonce. La disponibilité dit si c'est vendu. */
+export function itemFromProduct(p: Record<string, unknown>, id: number, base: string): VItem | null {
+  if (!/product/i.test(String(p["@type"] ?? ""))) return null;
+  const offers = (Array.isArray(p.offers) ? p.offers[0] : p.offers) as Record<string, unknown> | undefined;
+  const price = Number(s(offers?.price)?.replace(",", "."));
+  const title = s(p.name);
+  if (!title || !Number.isFinite(price)) return null;
+  const avail = String(offers?.availability ?? "");
+  const images = (Array.isArray(p.image) ? p.image : p.image ? [p.image] : [])
+    .map((i) => s(i) ?? s((i as Record<string, unknown>)?.url) ?? s((i as Record<string, unknown>)?.contentUrl))
+    .filter((u): u is string => Boolean(u));
+  const brand = s((p.brand as Record<string, unknown>)?.name) ?? s(p.brand);
+  return parseItem(
+    {
+      id, title, description: s(p.description), price: String(price), currency: s(offers?.priceCurrency) ?? "EUR",
+      brand_title: brand, color: s(p.color), material: s(p.material), size_title: s(p.size),
+      url: s(offers?.url) ?? s(p.url) ?? `${base}/items/${id}`,
+      photos: images,
+      // schema.org : SoldOut / OutOfStock = vendu ; LimitedAvailability / PreOrder = réservé
+      is_closed: /SoldOut|OutOfStock|Discontinued/i.test(avail),
+      is_reserved: /LimitedAvailability|PreOrder|Reserved/i.test(avail),
+    },
+    base,
+  );
+}
+
 /** Fiche d'une annonce depuis sa page publique /items/{id}. */
 export function parseItemPage(html: string, id: number, base: string): VItem | null {
+  for (const p of jsonLd(html)) {
+    const item = itemFromProduct(p, id, base);
+    if (item) return item;
+  }
   const objs = itemsFromPayload(nextPayload(html)).filter((o) => Number(o.id) === id);
   const best = objs.sort((a, b) => Object.keys(b).length - Object.keys(a).length)[0];
   return best ? parseItem(best, base) : null;

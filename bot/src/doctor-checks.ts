@@ -39,7 +39,7 @@ export async function runDoctor(): Promise<string[]> {
     const v = new VintedHttp();
     const items = await v.search({ catalogId: config.seedCatalogs[0] ?? 4, perPage: 5 });
     ok(items.length > 0, items.length ? `Vinted : ${items.length} annonces lues sur la page catalogue (méthode « ${v.lastMethod} », ex. « ${items[0].title} », ${items[0].price} €)` : "Vinted : réponse vide (format peut-être changé)");
-    if (!items.length || !items[0].brandTitle || !items[0].country) await probe(out);
+    if (!items.length || !items[0].brandTitle) await probe(out);
     if (items[0]) {
       const d = await v.getItem(items[0].id);
       ok(Boolean(d), d ? `Vinted : fiche détaillée lue (${d.photos.length} photos, état ${d.state})` : "Vinted : fiche détaillée introuvable");

@@ -7,7 +7,7 @@
  * Le rythme (une page toutes les N secondes) est géré par le planificateur.
  */
 import { config } from "../config";
-import { describe, itemsFromPayload, nextPayload, objectsAroundId, parseCatalogPage, parseItemPage } from "./html";
+import { describe, itemsFromPayload, jsonLd, nextPayload, objectsAroundId, parseCatalogPage, parseItemPage } from "./html";
 import { VintedError, type VintedSource, type VItem, type VUser } from "./types";
 
 export class VintedHttp implements VintedSource {
@@ -139,6 +139,7 @@ export class VintedHttp implements VintedSource {
       const objs = objectsAroundId(payload, i.id);
       out.push(`fiche ${i.id} : statut ${ip.status}, ${ipText.length} car., données ${payload.length} car., ${objs.length} objet(s) avec cet id, lue : ${parseItemPage(ipText, i.id, this.base) ? "oui" : "non"}`);
       objs.slice(0, 3).forEach((o, n) => out.push(`fiche, objet ${n + 1} : ${describe(o).slice(0, 1500)}`));
+      jsonLd(ipText).slice(0, 3).forEach((o, n) => out.push(`fiche produit ${n + 1} : ${describe(o).slice(0, 1500)}`));
       if (!objs.length) {
         const k = payload.indexOf(String(i.id));
         out.push(`fiche, extrait des données : ${k >= 0 ? payload.slice(Math.max(0, k - 150), k + 250) : "id absent des données"}`);
