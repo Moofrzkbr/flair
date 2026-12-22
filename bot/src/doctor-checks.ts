@@ -7,6 +7,14 @@ import { config } from "./config";
 import { connect, db } from "./db";
 import { VintedHttp } from "./vinted/http";
 
+async function probe(out: string[]) {
+  try {
+    for (const l of await new VintedHttp().probe()) out.push(`    ${l}`);
+  } catch (e) {
+    out.push(`    relevé impossible : ${(e as Error).message}`);
+  }
+}
+
 export async function runDoctor(): Promise<string[]> {
   const out: string[] = [];
   const ok = (b: boolean, msg: string) => out.push(`${b ? "OK " : "KO "} ${msg}`);
@@ -28,7 +36,7 @@ export async function runDoctor(): Promise<string[]> {
     const v = new VintedHttp();
     const items = await v.search({ catalogId: config.seedCatalogs[0] ?? 4, perPage: 5 });
     ok(items.length > 0, items.length ? `Vinted : ${items.length} annonces lues (ex. « ${items[0].title} »)` : "Vinted : réponse vide (format peut-être changé)");
-    if (!items.length) for (const l of await new VintedHttp().probe()) out.push(`    ${l}`);
+    if (!items.length) await probe(out);
     if (items[0]) {
       const d = await v.getItem(items[0].id);
       ok(Boolean(d), d ? `Vinted : fiche détaillée lue (${d.photos.length} photos, état ${d.state})` : "Vinted : fiche détaillée introuvable");
@@ -36,6 +44,7 @@ export async function runDoctor(): Promise<string[]> {
   } catch (e) {
     const m = (e as Error).message;
     ok(false, `Vinted : ${m === "fetch failed" ? "impossible de joindre vinted.fr (connexion Internet ?)" : m}`);
+    if (m !== "fetch failed") await probe(out);
   }
 
   if (config.aiEnabled) {

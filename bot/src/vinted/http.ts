@@ -132,6 +132,15 @@ export class VintedHttp implements VintedSource {
     const found = [...new Set([...homeText.matchAll(/["'`](\/(?:web\/)?api\/[a-z0-9_\/.-]{3,80})/gi)].map((m) => m[1]))];
     const useful = found.filter((p) => /catalog|item|search/i.test(p)).slice(0, 15);
     out.push(`adresses d'API vues dans la page : ${found.length} (${useful.join(" ; ") || "aucune utile"})`);
+    // La page publique du catalogue (celle du navigateur) contient-elle les annonces ?
+    const cat = await fetch(`${this.base}/catalog?catalog[]=2050&order=newest_first`, { headers: this.headers(false), redirect: "follow" });
+    const catText = await cat.text();
+    const links = new Set([...catText.matchAll(/\/items\/(\d{6,})-/g)].map((m) => m[1])).size;
+    const jsonItems = (catText.match(/"id":\d{6,},"title":"/g) ?? []).length;
+    const prices = (catText.match(/"price":\{"amount":"/g) ?? []).length;
+    out.push(`page catalogue : statut ${cat.status}, ${catText.length} car., ${links} liens d'annonces, ${jsonItems} annonces en JSON, ${prices} prix`);
+    const marks = ["__NEXT_DATA__", "self.__next_f", "application/json", "catalogItems", "item-box"].filter((m) => catText.includes(m));
+    out.push(`page catalogue, repères : ${marks.join(", ") || "aucun"}`);
     const qs = "page=1&per_page=5&order=newest_first&catalog_ids=2050";
     for (const p of VintedHttp.SEARCH_PATHS) {
       const res = await fetch(`${this.base}${p}?${qs}`, { headers: this.headers(true) });
