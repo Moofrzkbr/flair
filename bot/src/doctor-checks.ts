@@ -4,7 +4,7 @@
  */
 import os from "node:os";
 import { config } from "./config";
-import { db } from "./db";
+import { connect, db } from "./db";
 import { VintedHttp } from "./vinted/http";
 
 export async function runDoctor(): Promise<string[]> {
@@ -16,11 +16,12 @@ export async function runDoctor(): Promise<string[]> {
   ok(freeGb > 1.5, `RAM libre : ${freeGb.toFixed(1)} Go sur ${(os.totalmem() / 1e9).toFixed(1)} Go`);
 
   try {
+    await connect();
     const { data, error } = await db.from("user_settings").select("user_id").limit(1);
     if (error) throw new Error(error.message);
     ok(Boolean(data?.length), data?.length ? "Supabase : connecté, compte trouvé" : "Supabase : connecté mais aucun compte (crée-le sur le site)");
   } catch (e) {
-    ok(false, `Supabase : ${(e as Error).message} (vérifie SUPABASE_SERVICE_ROLE_KEY dans bot/.env)`);
+    ok(false, `Supabase : ${(e as Error).message}`);
   }
 
   try {
@@ -32,7 +33,8 @@ export async function runDoctor(): Promise<string[]> {
       ok(Boolean(d), d ? `Vinted : fiche détaillée lue (${d.photos.length} photos, état ${d.state})` : "Vinted : fiche détaillée introuvable");
     }
   } catch (e) {
-    ok(false, `Vinted : ${(e as Error).message}`);
+    const m = (e as Error).message;
+    ok(false, `Vinted : ${m === "fetch failed" ? "impossible de joindre vinted.fr (connexion Internet ?)" : m}`);
   }
 
   if (config.aiEnabled) {

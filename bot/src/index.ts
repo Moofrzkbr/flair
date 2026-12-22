@@ -7,7 +7,7 @@
  */
 import type { Filter } from "@flair/shared";
 import { config } from "./config";
-import { db, logEvent } from "./db";
+import { connect, db, logEvent } from "./db";
 import { applyDetails, detailQueue, ingest } from "./ingest";
 import { applyRecheck, nextRecheck } from "./recheck";
 import { knownCatalogs } from "./refs";
@@ -109,6 +109,7 @@ async function tick() {
 
 async function main() {
   console.log(`Bot Flair ${VERSION} — démarrage`);
+  await connect();
   await loadUser();
   await loadFilters();
   watchChanges();

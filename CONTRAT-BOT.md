@@ -229,3 +229,7 @@ returning *;
 - **Mots-clés d'un filtre** : l'annonce passe si elle contient **l'une** des expressions, et une expression passe si tous ses mots sont présents (logique dans `packages/shared/src/match.ts`, testée).
 - **Plafond** `MARKET_MAX_PER_DAY` (6 000 par défaut) pour les annonces hors filtre.
 - Notifications : Discord et Telegram. Web Push pas encore branché (il faudra un service worker côté site).
+
+## Connexion sans clé secrète (22/12/2026)
+
+Le bot peut se connecter avec le **compte Flair** (`FLAIR_EMAIL` + `FLAIR_PASSWORD` dans `bot/.env`) et la clé publique, au lieu de la clé service_role. RLS reste active : la migration `20261222000006_bot_with_login.sql` autorise le compte connecté à écrire les tables de marché, `bot_status` et `bot_events`. C'est sans risque parce que Flair n'accepte qu'un seul compte (`single_user_guard`). Si `SUPABASE_SERVICE_ROLE_KEY` est rempli, il est utilisé en priorité.

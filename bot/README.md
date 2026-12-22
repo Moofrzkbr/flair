@@ -13,12 +13,13 @@ Il ne parle jamais directement au site : tout passe par Supabase (voir [`../CONT
    cd flair\bot
    ```
    (Si `git` n'existe pas : `winget install --id Git.Git -e`, puis ferme et rouvre PowerShell.)
-2. Récupère la **clé secrète Supabase** : supabase.com › projet *flair* › Project Settings › API Keys › clé **secret** (ou *service_role*). Ne la donne à personne et ne la colle jamais dans le site.
+2. Garde sous la main l'**e-mail et le mot de passe de ton compte Flair** (ceux du site). Le bot s'en sert pour se connecter, comme toi sur le site. Ils restent dans `bot\.env`, sur ton PC uniquement.
+   (Si tu as accès au tableau de bord Supabase, tu peux à la place mettre la clé secrète dans `SUPABASE_SERVICE_ROLE_KEY` : ce n'est pas obligatoire.)
 3. Lance l'installation :
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\install.ps1
    ```
-   Elle installe Node.js si besoin, les dépendances, crée `bot\.env` avec ta clé, télécharge le petit modèle d'IA si Ollama est installé, et inscrit le bot au démarrage de Windows.
+   Elle installe Node.js si besoin, les dépendances, crée `bot\.env` avec ton e-mail et ton mot de passe, télécharge le petit modèle d'IA si Ollama est installé, et inscrit le bot au démarrage de Windows.
 4. Démarre-le tout de suite :
    ```powershell
    Start-ScheduledTask FlairBot

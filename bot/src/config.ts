@@ -20,8 +20,20 @@ const list = (k: string, d: string) => opt(k, d).split(",").map((x) => Number(x.
 
 export const config = {
   supabaseUrl: opt("SUPABASE_URL", "https://ibzxjydblfpownxsstkj.supabase.co"),
-  get serviceKey() {
-    return req("SUPABASE_SERVICE_ROLE_KEY");
+  /** Clé publique du site (pas secrète) : utilisée quand le bot se connecte avec le compte Flair */
+  publishableKey: opt("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_ot-zGTeEfdgpM7L9sN6nDg_y6IpLpn6"),
+  /**
+   * Deux façons de connecter le bot :
+   *  1. FLAIR_EMAIL + FLAIR_PASSWORD (ton compte du site) — le plus simple ;
+   *  2. SUPABASE_SERVICE_ROLE_KEY (clé secrète du tableau de bord Supabase).
+   */
+  get auth(): { kind: "login"; email: string; password: string } | { kind: "service"; key: string } {
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+    if (key) return { kind: "service", key };
+    const email = process.env.FLAIR_EMAIL?.trim();
+    const password = process.env.FLAIR_PASSWORD ?? "";
+    if (email && password) return { kind: "login", email, password };
+    return req("FLAIR_EMAIL") as never;
   },
   vintedBase: opt("VINTED_BASE_URL", "https://www.vinted.fr"),
   /** Identité envoyée à Vinted. Honnête par défaut : pas d'usurpation de navigateur. */

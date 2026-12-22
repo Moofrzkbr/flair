@@ -18,11 +18,24 @@ Push-Location ..
 npm install --no-audit --no-fund
 Pop-Location
 
-Write-Host "3/5 Fichier de configuration..." -ForegroundColor Cyan
-if (-not (Test-Path .env)) {
-  Copy-Item .env.example .env
-  $key = Read-Host "Colle la clé secrète Supabase (service_role / secret) puis Entrée"
-  (Get-Content .env) -replace '^SUPABASE_SERVICE_ROLE_KEY=.*', "SUPABASE_SERVICE_ROLE_KEY=$key" | Set-Content .env -Encoding utf8
+Write-Host "3/5 Connexion du bot à ton compte Flair..." -ForegroundColor Cyan
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+$envText = Get-Content .env -Raw
+$hasLogin = $envText -match '(?m)^FLAIR_EMAIL=\S+' -and $envText -match '(?m)^FLAIR_PASSWORD=\S+'
+$hasKey = $envText -match '(?m)^SUPABASE_SERVICE_ROLE_KEY=\S+'
+if (-not $hasLogin -and -not $hasKey) {
+  Write-Host "Le bot se connecte avec le même e-mail et mot de passe que sur le site Flair."
+  $email = Read-Host "Ton e-mail Flair"
+  $sec = Read-Host "Ton mot de passe Flair (il ne s'affiche pas, c'est normal)" -AsSecureString
+  $pw = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+  $q = if ($pw.Contains("'")) { '"' } else { "'" }
+  $lines = Get-Content .env | ForEach-Object {
+    if ($_ -match '^FLAIR_EMAIL=') { "FLAIR_EMAIL=$email" }
+    elseif ($_ -match '^FLAIR_PASSWORD=') { "FLAIR_PASSWORD=$q$pw$q" }
+    else { $_ }
+  }
+  if (-not ($lines -match '^FLAIR_EMAIL=')) { $lines += "FLAIR_EMAIL=$email"; $lines += "FLAIR_PASSWORD=$q$pw$q" }
+  [IO.File]::WriteAllLines("$PSScriptRoot\.env", $lines)
 }
 
 Write-Host "4/5 IA locale (facultatif)..." -ForegroundColor Cyan
