@@ -1,6 +1,6 @@
 /**
  * Bot Flair — boucle principale.
- * Une seule requête Vinted toutes les `bot_interval_s` secondes (8 par défaut), réparties ainsi :
+ * Une seule page Vinted toutes les `bot_interval_s` secondes (10 minimum), réparties ainsi :
  *   1. fiche détaillée des annonces qui viennent de passer un filtre (prioritaire) ;
  *   2. sinon, à tour de rôle : collecte marché (pour Jarvis), recherches des filtres, revérification des ventes.
  * Sur 429/403, tout s'arrête (pause qui double à chaque refus, 5 min → 2 h).
@@ -47,7 +47,7 @@ function queryFor(f: Filter): Record<string, string | string[]> | null {
   const q: Record<string, string | string[]> = { search_text: [c.keywords?.[0], c.brands?.[0]].filter(Boolean).join(" ") };
   if (c.price_max != null) q.price_to = String(c.price_max);
   if (c.price_min != null) q.price_from = String(c.price_min);
-  if (c.vinted_catalog_ids?.length) q["catalog_ids[]"] = c.vinted_catalog_ids.map(String);
+  if (c.vinted_catalog_ids?.length) q["catalog[]"] = c.vinted_catalog_ids.map(String);
   if (c.vinted_brand_ids?.length) q["brand_ids[]"] = c.vinted_brand_ids.map(String);
   return q;
 }
@@ -126,7 +126,8 @@ async function main() {
   for (;;) {
     const t0 = Date.now();
     await tick();
-    const interval = Math.max(5, Number(state.settings?.bot_interval_s ?? 8)) * 1000;
+    // pages publiques complètes : 10 s minimum entre deux pages, pour rester léger
+    const interval = Math.max(10, Number(state.settings?.bot_interval_s ?? 10)) * 1000;
     await new Promise((r) => setTimeout(r, Math.max(500, interval - (Date.now() - t0))));
   }
 }

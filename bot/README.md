@@ -36,7 +36,7 @@ Il ne parle jamais directement au site : tout passe par Supabase (voir [`../CONT
 
 ## Comment il travaille
 
-- **Une requête toutes les 8 s** (réglable dans Réglages, 5 s minimum), réparties entre :
+- **Une page Vinted toutes les 10 s** (réglable dans Réglages, 10 s minimum : le bot lit les pages publiques, comme un visiteur), réparties entre :
   1. la fiche détaillée des annonces qui viennent de passer un filtre (prioritaire : photos et description) ;
   2. la collecte « marché » (catalogues Femmes et Hommes, puis les catégories découvertes) pour Jarvis ;
   3. les recherches propres à tes filtres (mots-clés, ou le lien Vinted importé) ;

@@ -23,7 +23,7 @@ export function AlertsForm({ initial }: { initial: UserSettings }) {
     }
     if (telegram && !/^-?\d+$/.test(telegram.trim())) return setErr("L'identifiant Telegram est un nombre (ex. 123456789).");
     const iv = Number(interval);
-    if (!Number.isFinite(iv) || iv < 5 || iv > 300) return setErr("Le rythme doit être entre 5 et 300 secondes.");
+    if (!Number.isFinite(iv) || iv < 10 || iv > 300) return setErr("Le rythme doit être entre 10 et 300 secondes.");
     setErr(null);
     setState("saving");
     const { error } = await supabaseBrowser()
@@ -79,7 +79,7 @@ export function AlertsForm({ initial }: { initial: UserSettings }) {
       <div className="grid gap-1 border-t border-trait pt-4">
         <label htmlFor="r-iv" className="etiquette">Rythme du bot (secondes entre deux requêtes Vinted)</label>
         <input id="r-iv" inputMode="numeric" className={`${input} chiffres !w-32`} value={interval} onChange={(e) => setInterval_(e.target.value)} />
-        <p className="text-xs text-fil">8 s par défaut. Plus bas = plus réactif, mais Vinted peut demander de ralentir (le bot se met alors en pause tout seul).</p>
+        <p className="text-xs text-fil">10 s minimum (le bot lit des pages complètes). Plus bas = plus réactif, mais Vinted peut demander de ralentir (le bot se met alors en pause tout seul).</p>
       </div>
 
       {err ? <p role="alert" className="text-sm text-perte">{err}</p> : null}
