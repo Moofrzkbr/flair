@@ -57,15 +57,51 @@ export class VintedHttp implements VintedSource {
       await this.session(true);
       return this.getJson(path, false);
     }
-    if (res.status === 404 || res.status === 410) return null;
+    if (res.status === 404 || res.status === 410) {
+      // Une page HTML « introuvable » veut dire que l'ADRESSE de l'API a changé,
+      // pas que l'annonce est supprimée : on ne doit surtout rien marquer « retiré ».
+      if ((res.headers.get("content-type") ?? "").includes("text/html")) {
+        await res.arrayBuffer();
+        throw new VintedError(404, `Adresse de l'API Vinted introuvable (${path.split("?")[0]}).`);
+      }
+      return null;
+    }
     if (res.status === 429 || res.status === 403) throw new VintedError(res.status, `Vinted demande de ralentir (${res.status}).`);
     if (!res.ok) throw new VintedError(res.status, `Réponse Vinted inattendue (${res.status}).`);
     return res.json();
   }
 
+  /** Adresses possibles de la recherche (Vinted les déplace parfois). La première qui répond est gardée. */
+  static SEARCH_PATHS = [
+    process.env.VINTED_SEARCH_PATH?.trim(),
+    "/api/v2/catalog/items",
+    "/web/api/core/catalog/items",
+    "/api/v2/items",
+    "/api/v3/catalog/items",
+  ].filter((p): p is string => Boolean(p));
+  private searchPath: string | null = null;
+
+  private async searchJson(q: URLSearchParams): Promise<unknown | null> {
+    if (this.searchPath) return this.getJson(`${this.searchPath}?${q}`);
+    let last: unknown = null;
+    for (const p of VintedHttp.SEARCH_PATHS) {
+      try {
+        const json = await this.getJson(`${p}?${q}`);
+        if (json && Array.isArray((json as { items?: unknown }).items)) {
+          this.searchPath = p;
+          return json;
+        }
+      } catch (e) {
+        if (!(e instanceof VintedError) || e.status !== 404) throw e;
+        last = e;
+      }
+    }
+    throw last ?? new VintedError(404, "Aucune adresse de recherche Vinted ne répond.");
+  }
+
   async search({ catalogId, page = 1, perPage = 96 }: { catalogId: number; page?: number; perPage?: number }): Promise<VItem[]> {
     const q = new URLSearchParams({ page: String(page), per_page: String(perPage), order: "newest_first", catalog_ids: String(catalogId) });
-    const json = await this.getJson(`/api/v2/catalog/items?${q}`);
+    const json = await this.searchJson(q);
     // La recherche ne dit pas toujours la catégorie : on note celle qu'on a demandée.
     return parseSearch(json, this.base).map((i) => ({ ...i, vintedCatalogId: i.vintedCatalogId ?? catalogId }));
   }
@@ -76,7 +112,7 @@ export class VintedHttp implements VintedSource {
     q.set("order", "newest_first");
     q.set("per_page", "96");
     q.set("page", "1");
-    const json = await this.getJson(`/api/v2/catalog/items?${q}`);
+    const json = await this.searchJson(q);
     return parseSearch(json, this.base);
   }
 
@@ -92,14 +128,15 @@ export class VintedHttp implements VintedSource {
     const homeText = await home.text();
     out.push(`page d'accueil : statut ${home.status}, ${homeText.length} caractères, cookies reçus : ${[...this.cookies.keys()].join(", ") || "aucun"}`);
     this.sessionAt = Date.now();
-    for (const [label, qs] of [
-      ["sans catégorie", "page=1&per_page=5&order=newest_first"],
-      ["catalogue 4", "page=1&per_page=5&order=newest_first&catalog_ids=4"],
-      ["catalogue 2050", "page=1&per_page=5&order=newest_first&catalog_ids=2050"],
-    ] as const) {
-      const res = await fetch(`${this.base}/api/v2/catalog/items?${qs}`, { headers: this.headers(true) });
+    // Adresses d'API citées dans le code de la page d'accueil (indice si Vinted a déménagé)
+    const found = [...new Set([...homeText.matchAll(/["'`](\/(?:web\/)?api\/[a-z0-9_\/.-]{3,80})/gi)].map((m) => m[1]))];
+    const useful = found.filter((p) => /catalog|item|search/i.test(p)).slice(0, 15);
+    out.push(`adresses d'API vues dans la page : ${found.length} (${useful.join(" ; ") || "aucune utile"})`);
+    const qs = "page=1&per_page=5&order=newest_first&catalog_ids=2050";
+    for (const p of VintedHttp.SEARCH_PATHS) {
+      const res = await fetch(`${this.base}${p}?${qs}`, { headers: this.headers(true) });
       const text = await res.text();
-      let detail = `${text.length} caractères, type ${res.headers.get("content-type") ?? "?"}`;
+      let detail = `${text.length} car., ${res.headers.get("content-type")?.split(";")[0] ?? "?"}`;
       try {
         const j = JSON.parse(text) as Record<string, unknown>;
         const items = Array.isArray(j.items) ? j.items : null;
@@ -107,16 +144,25 @@ export class VintedHttp implements VintedSource {
         if (typeof j.message === "string") detail += `, message : « ${j.message.slice(0, 120)} »`;
         if (items?.[0] && typeof items[0] === "object") detail += `, champs : ${Object.keys(items[0] as object).slice(0, 12).join(", ")}`;
       } catch {
-        detail += `, début : « ${text.replace(/\s+/g, " ").slice(0, 120)} »`;
+        const title = text.match(/<title>([^<]{0,80})/i)?.[1];
+        detail += title ? `, titre : « ${title.trim()} »` : "";
       }
-      out.push(`recherche ${label} : statut ${res.status}, ${detail}`);
+      out.push(`${p} : statut ${res.status}, ${detail}`);
     }
     return out;
   }
 
   async getItem(id: number): Promise<VItem | null> {
-    const json = (await this.getJson(`/api/v2/items/${id}/details`)) ?? (await this.getJson(`/api/v2/items/${id}`));
-    return json ? parseItem(json, this.base) : null;
+    for (const p of [`/api/v2/items/${id}/details`, `/api/v2/items/${id}`]) {
+      try {
+        const json = await this.getJson(p);
+        return json ? parseItem(json, this.base) : null;
+      } catch (e) {
+        if (!(e instanceof VintedError) || e.status !== 404) throw e;
+      }
+    }
+    // aucune adresse ne marche : on ne conclut rien (surtout pas « supprimée »)
+    throw new VintedError(404, "Adresse de la fiche Vinted introuvable.");
   }
 
   async getUser(id: number): Promise<VUser | null> {
