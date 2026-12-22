@@ -80,6 +80,40 @@ export class VintedHttp implements VintedSource {
     return parseSearch(json, this.base);
   }
 
+  /**
+   * Relevé pour le diagnostic : ce que Vinted renvoie vraiment (statut, type, clés du JSON,
+   * nombre d'annonces), sans jamais afficher la valeur des cookies.
+   */
+  async probe(): Promise<string[]> {
+    const out: string[] = [];
+    this.cookies.clear();
+    const home = await fetch(`${this.base}/`, { headers: this.headers(false), redirect: "follow" });
+    this.keepCookies(home);
+    const homeText = await home.text();
+    out.push(`page d'accueil : statut ${home.status}, ${homeText.length} caractères, cookies reçus : ${[...this.cookies.keys()].join(", ") || "aucun"}`);
+    this.sessionAt = Date.now();
+    for (const [label, qs] of [
+      ["sans catégorie", "page=1&per_page=5&order=newest_first"],
+      ["catalogue 4", "page=1&per_page=5&order=newest_first&catalog_ids=4"],
+      ["catalogue 2050", "page=1&per_page=5&order=newest_first&catalog_ids=2050"],
+    ] as const) {
+      const res = await fetch(`${this.base}/api/v2/catalog/items?${qs}`, { headers: this.headers(true) });
+      const text = await res.text();
+      let detail = `${text.length} caractères, type ${res.headers.get("content-type") ?? "?"}`;
+      try {
+        const j = JSON.parse(text) as Record<string, unknown>;
+        const items = Array.isArray(j.items) ? j.items : null;
+        detail += `, clés : ${Object.keys(j).slice(0, 8).join(", ")}${items ? `, ${items.length} annonces` : ""}`;
+        if (typeof j.message === "string") detail += `, message : « ${j.message.slice(0, 120)} »`;
+        if (items?.[0] && typeof items[0] === "object") detail += `, champs : ${Object.keys(items[0] as object).slice(0, 12).join(", ")}`;
+      } catch {
+        detail += `, début : « ${text.replace(/\s+/g, " ").slice(0, 120)} »`;
+      }
+      out.push(`recherche ${label} : statut ${res.status}, ${detail}`);
+    }
+    return out;
+  }
+
   async getItem(id: number): Promise<VItem | null> {
     const json = (await this.getJson(`/api/v2/items/${id}/details`)) ?? (await this.getJson(`/api/v2/items/${id}`));
     return json ? parseItem(json, this.base) : null;
