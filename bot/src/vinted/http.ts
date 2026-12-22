@@ -7,7 +7,7 @@
  * Le rythme (une page toutes les N secondes) est géré par le planificateur.
  */
 import { config } from "../config";
-import { parseCatalogPage, parseItemPage } from "./html";
+import { describe, itemsFromPayload, nextPayload, objectsAroundId, parseCatalogPage, parseItemPage } from "./html";
 import { VintedError, type VintedSource, type VItem, type VUser } from "./types";
 
 export class VintedHttp implements VintedSource {
@@ -129,7 +129,21 @@ export class VintedHttp implements VintedSource {
     out.push(`page catalogue : statut ${cat.status}, ${catText.length} car., ${links} liens d'annonces, ${r.items.length} lues (méthode : ${r.method})`);
     if (r.items[0]) {
       const i = r.items[0];
-      out.push(`exemple : « ${i.title} », ${i.price} €, marque ${i.brandTitle ?? "?"}, taille ${i.size ?? "?"}, état ${i.condition ?? "?"}, ${i.photos.length} photo(s)`);
+      out.push(`exemple : « ${i.title} », ${i.price} €, marque ${i.brandTitle ?? "?"}, taille ${i.size ?? "?"}, état ${i.condition ?? "?"}, pays ${i.country ?? "?"}, ${i.photos.length} photo(s)`);
+      const raw = itemsFromPayload(nextPayload(catText))[0];
+      out.push(`champs d'une annonce du catalogue : ${describe(raw)}`);
+      // la fiche de cette annonce
+      const ip = await fetch(`${this.base}/items/${i.id}`, { headers: this.headers(), redirect: "follow" });
+      const ipText = await ip.text();
+      const payload = nextPayload(ipText);
+      const objs = objectsAroundId(payload, i.id);
+      out.push(`fiche ${i.id} : statut ${ip.status}, ${ipText.length} car., données ${payload.length} car., ${objs.length} objet(s) avec cet id, lue : ${parseItemPage(ipText, i.id, this.base) ? "oui" : "non"}`);
+      objs.slice(0, 3).forEach((o, n) => out.push(`fiche, objet ${n + 1} : ${describe(o).slice(0, 1500)}`));
+      if (!objs.length) {
+        const k = payload.indexOf(String(i.id));
+        out.push(`fiche, extrait des données : ${k >= 0 ? payload.slice(Math.max(0, k - 150), k + 250) : "id absent des données"}`);
+        out.push(`fiche, repères : ${["self.__next_f", "application/ld+json", "__NEXT_DATA__", "item-details", "data-testid"].filter((x) => ipText.includes(x)).join(", ")}`);
+      }
     } else {
       // indices pour adapter la lecture si Vinted a encore changé sa page
       const m = catText.match(/<a\b[^>]*\/items\/\d{6,}[^>]*>/)?.[0];

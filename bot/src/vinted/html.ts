@@ -116,3 +116,34 @@ export function parseItemPage(html: string, id: number, base: string): VItem | n
   const best = objs.sort((a, b) => Object.keys(b).length - Object.keys(a).length)[0];
   return best ? parseItem(best, base) : null;
 }
+
+/** Résumé lisible d'un objet pour le diagnostic : « clé=valeur courte » */
+export function describe(o: unknown, depth = 0): string {
+  if (o === null || typeof o !== "object") return JSON.stringify(o)?.slice(0, 40) ?? "?";
+  if (Array.isArray(o)) return `[${o.length}]${o[0] !== undefined && depth < 1 ? ` ${describe(o[0], depth + 1)}` : ""}`;
+  const entries = Object.entries(o as Record<string, unknown>).slice(0, depth ? 8 : 40);
+  return `{${entries.map(([k, v]) => `${k}=${depth < 1 && v && typeof v === "object" ? describe(v, depth + 1) : JSON.stringify(v)?.slice(0, 40)}`).join(", ")}}`;
+}
+
+/** Diagnostic de la fiche : tous les objets qui contiennent "id":{id}, quel que soit leur format. */
+export function objectsAroundId(payload: string, id: number): unknown[] {
+  const out: unknown[] = [];
+  for (const m of payload.matchAll(new RegExp(`"id":${id}[,}]`, "g"))) {
+    // remonte jusqu'à l'accolade ouvrante de l'objet qui contient cet id
+    let depth = 0;
+    for (let i = m.index! - 1; i >= 0 && m.index! - i < 50_000; i--) {
+      const c = payload[i];
+      if (c === "}") depth++;
+      else if (c === "{") {
+        if (depth === 0) {
+          const o = objectAt(payload, i);
+          if (o) out.push(o);
+          break;
+        }
+        depth--;
+      }
+    }
+    if (out.length >= 5) break;
+  }
+  return out;
+}
